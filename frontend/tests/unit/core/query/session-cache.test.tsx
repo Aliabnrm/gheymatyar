@@ -10,9 +10,13 @@ describe("session cache isolation", () => {
     const client = new QueryClient();
     client.setQueryData(["auth", "me"], { user: "current" });
     client.setQueryData(["future-feature"], { private: true });
+    client.setQueryData(["current-prices", "search"], { private: true });
+    client.setQueryData(["current-prices", "brands"], { private: true });
     client.getMutationCache().build(client, { mutationKey: ["price-list-versions", "create"] });
     clearSessionCache(client);
     expect(client.getQueryData(["future-feature"])).toBeUndefined();
+    expect(client.getQueryData(["current-prices", "search"])).toBeUndefined();
+    expect(client.getQueryData(["current-prices", "brands"])).toBeUndefined();
     expect(client.getQueryData(["auth", "me"])).toEqual({ user: "current" });
     expect(client.getMutationCache().getAll()).toHaveLength(0);
   });

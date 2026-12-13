@@ -1,5 +1,23 @@
 # راهبرد تست
 
+## پوشش جست‌وجوی قیمت جاری
+
+Spec و ACهای CPS-01..12 در `specs/current-approved-price-search.md` هستند.
+`backend/tests/unit/test_current_price_search.py` normalization و fixture B را
+`test_current_price_search_fixtures.py` با parser واقعی بررسی می‌کند. integration
+`test_current_prices_api.py` pointer/approval، tenant/role، literal search، فیلتر،
+منبع عمیق، inactive، no-store، index و race deterministic با PostgreSQL واقعی را
+پوشش می‌دهد. تست race داخل read نیز isolation=repeatable read و read_only=on را می‌سنجد.
+تست‌های frontend schema/API/URL، QueryClient واقعی برای abort و response دیررس،
+session cleanup، فرم/گزینه صفحه دوم، error/refetch/retry و source escaping دارند.
+
+benchmark اختیاری `python -m tests.performance.current_price_search` از backend با
+APP_ENV=test و دیتابیس ایزوله با پسوند `_test` یا `_benchmark` اجرا می‌شود؛ زمان
+در suite معمول CI assertion ندارد. روش و خروجی واقعی در `benchmarks/` ثبت شده‌اند.
+تست MinIO فقط با RUN_OBJECT_STORAGE_INTEGRATION=1 و storage واقعی معنا دارد؛ skip
+آن را موفقیت storage معرفی نمی‌کنیم. راهنمای `demos/current-approved-price-search-demo-fa.md`
+برای آزمون دستی است.
+
 ## هدف
 
 تست‌ها باید از اعتماد محصول محافظت کنند، نه فقط درصد coverage. خطای قیمت، واحد یا بسته‌بندی از خطای ظاهری پرهزینه‌تر است.

@@ -4,6 +4,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { ApiRequestError } from "@/core/api/api-error";
 import { priceListImportKeys } from "@/services/price-list-imports";
 import { supplierKeys } from "@/services/suppliers";
+import { currentPriceKeys } from "@/services/current-prices/current-prices.keys";
 import {
   approvePriceListVersionApi,
   createPriceListVersionApi,
@@ -86,6 +87,7 @@ function refreshDecisionQueries(
   supplierId: string,
   versionId: string,
 ): void {
+  void queryClient.invalidateQueries({ queryKey: currentPriceKeys.all });
   void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   void queryClient.invalidateQueries({
     queryKey: priceListVersionKeys.detail(supplierId, versionId),

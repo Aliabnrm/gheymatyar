@@ -13,6 +13,8 @@ vi.mock("@/services/suppliers/suppliers.api", async (importOriginal) => ({
 describe("supplier editor operation feedback", () => {
   it("keeps a status failure out of the name form and permits a later rename", async () => {
     const client = new QueryClient();
+    const catalogKey = ["current-prices", "search"] as const;
+    client.setQueryData(catalogKey, {});
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
@@ -28,12 +30,14 @@ describe("supplier editor operation feedback", () => {
     await act(() => result.current.changeStatus());
     await waitFor(() => expect(result.current.status.error?.message).toBe("تغییر وضعیت ممکن نشد"));
     expect(result.current.name.error).toBeNull();
+    expect(client.getQueryState(catalogKey)?.isInvalidated).toBe(false);
     mocks.update.mockResolvedValueOnce({
       ...SUPPLIER_FIXTURE,
       name: "نام تازه",
     });
     await act(() => result.current.rename({ name: "نام تازه" }));
     await waitFor(() => expect(result.current.name.isSuccess).toBe(true));
+    expect(client.getQueryState(catalogKey)?.isInvalidated).toBe(true);
     expect(result.current.status.error?.message).toBe("تغییر وضعیت ممکن نشد");
   });
 });

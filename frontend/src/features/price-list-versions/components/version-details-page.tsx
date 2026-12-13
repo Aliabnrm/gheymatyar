@@ -18,15 +18,22 @@ import { VersionApprovalPanel } from "./version-approval-panel";
 import { VersionAuditTimeline } from "./version-audit-timeline";
 import { VersionItemsTable } from "./version-items-table";
 import { REVIEW_STATUS_DESCRIPTIONS } from "../model/approval-labels";
-export function VersionDetailsPage(props: { supplierId: string; versionId: string }) {
+import { VersionItemSourcePanel } from "./version-item-source-panel";
+export function VersionDetailsPage(props: {
+  supplierId: string;
+  versionId: string;
+  selectedItemId?: string | string[];
+}) {
   return <VersionDetailsContent key={props.supplierId + ":" + props.versionId} {...props} />;
 }
 function VersionDetailsContent({
   supplierId,
   versionId,
+  selectedItemId,
 }: {
   supplierId: string;
   versionId: string;
+  selectedItemId?: string | string[];
 }) {
   const [reportMode, setReportMode] = useState<"historical" | "impact">("historical");
   const account = useCurrentAccountQuery();
@@ -82,6 +89,13 @@ function VersionDetailsContent({
       <Alert role="status">
         <AlertDescription>{REVIEW_STATUS_DESCRIPTIONS[data.reviewStatus]}</AlertDescription>
       </Alert>
+      {selectedItemId && (
+        <VersionItemSourcePanel
+          supplierId={supplierId}
+          versionId={versionId}
+          itemId={selectedItemId}
+        />
+      )}
 
       <nav
         className="flex flex-wrap gap-2 rounded-xl border bg-card p-4"

@@ -84,6 +84,15 @@ http://localhost:3000/login و مستندات API در http://localhost:8000/doc
       --email owner@example.com \
       --organization-name "شرکت نمونه"
 
+## جست‌وجوی قیمت جاری کالاها
+
+مسیر `/current-prices` در ناوبری فضای کاری، کد/نام کالا را فقط در نسخه جاری
+تأییدشده Supplierهای فعال سازمان جست‌وجو می‌کند. فیلتر برند/موجودی/تأمین‌کننده،
+صفحه‌بندی سرور و لینک مستقیم ردیف منبع دارد. پس از دریافت این تغییرات، migration
+`20261213_0011` را با مجوز provisioning extension `pg_trgm` اجرا کنید؛ snapshotهای
+قبلی تغییر نمی‌کنند. [دموی V1/V2/V3 و Supplier دوم](docs/demos/current-approved-price-search-demo-fa.md)
+و [توضیح آموزشی معماری](docs/learning/current-price-search-architecture-fa.md) راهنمای این برش‌اند.
+
 ## کنترل کیفیت
 
     make test

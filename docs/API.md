@@ -4,6 +4,33 @@
 `Cache-Control: no-store` هستند. مرورگر باید Cookieها را با
 `credentials: include` ارسال کند؛ session token هرگز در JSON برگردانده نمی‌شود.
 
+## جست‌وجوی قیمت جاری تأییدشده
+
+- `GET /api/v1/current-prices`: q (خالی یا حداکثر ۱۲۰)، supplier_id اختیاری UUID،
+  brand اختیاری equality canonical تا ۲۵۵ نویسه، availability enum، limit پیش‌فرض ۵۰
+  (۱..۱۰۰) و offset غیرمنفی.
+- `GET /api/v1/current-prices/brands`: q برای جست‌وجوی گزینه برند تا ۱۲۰،
+  supplier_id اختیاری و limit پیش‌فرض ۲۰ (۱..۱۰۰) و offset؛ پاسخ items رشته‌ای distinct.
+- `GET /api/v1/suppliers/{supplier_id}/price-list-versions/{version_id}/items/{item_id}`:
+  ردیف مستقیم snapshot تاریخی یا جاری و metadata منبع، بدون دانلود فایل.
+
+هر سه برای OWNER/OPERATOR نشست‌دار و بدون CSRF خواندنی‌اند. سازمان از نشست است؛
+query سازمان پذیرفته نمی‌شود. Supplier ناموجود یا tenant دیگر 404 یکسان؛ Supplier
+غیرفعال همان سازمان در search نتیجه خالی دارد. Item/version mismatch نیز 404 است.
+ورودی نامعتبر 422 استاندارد و pointer ناسازگار 409 / CURRENT_PRICE_VERSION_INVALID
+می‌دهد. پاسخ موفق و خطا `Cache-Control: private, no-store` دارند.
+
+نتایج از pointer جاری + Review APPROVED + Supplier فعال‌اند؛ latest و approved
+تاریخی مجاز نیستند. کد OR نام literal substring با normalization دامنه و LIKE
+escaped؛ فیلترها AND. ترتیب supplier.normalized_name، product_code_normalized و
+item_id است. items، total، limit، offset و retrieved_at پاسخ لیست‌اند؛ Item شامل
+Supplier، کد/نام، برند، موجودی، مبلغ integer IRR، واحد، تعداد بسته، Version با
+approved_at و Source با import_id/ردیف/filename/sheet_name است. raw_row، object key
+و actor email منتشر نمی‌شوند. schema و نمونه‌های دقیق در OpenAPI و Spec هستند.
+
+هر پاسخ snapshot سازگار read-only دارد؛ بین صفحات داده live است و snapshot چند
+درخواستی تضمین نمی‌شود. retrieved_at زمان دریافت است، نه تضمین قیمت بازار.
+
 ## سلامت
 
     GET /health/live

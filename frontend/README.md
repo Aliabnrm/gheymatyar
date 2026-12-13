@@ -166,6 +166,17 @@ Prettier مسئول ظاهر کد و ESLint مسئول کیفیت کد است؛ 
 در انتهای قواعد ESLint از تداخل قواعد ظاهری جلوگیری می‌کند. مرتب‌سازی importها،
 تغییر منطق یا حذف کد بخشی از قالب‌بندی نیست و خودکار انجام نمی‌شود.
 
+## قابلیت قیمت جاری
+
+route `/current-prices` از feature مستقل current-prices استفاده می‌کند. URL منبع
+فیلتر اعمال‌شده، RHF ورودی فرم و TanStack Query داده سرور را مدیریت می‌کنند.
+API/Zod در services/current-prices، parsing خالص URL در model، هماهنگی در hook و
+نمایش در component است. گزینه‌های Supplier/Brand نیز سرور و صفحه‌بندی دارند.
+source panel روی صفحه نسخه با item_id مستقل از صفحه جدول کار می‌کند. Approval و
+Supplier update کش namespace جدید را invalidate و session cleanup آن را پاک می‌کند.
+گزارش و آموزش در `docs/SPRINT6_CURRENT_PRICE_SEARCH_REPORT_FA.md` و
+`docs/learning/current-price-search-architecture-fa.md` از root مخزن قابل دسترسی‌اند.
+
 ## کنترل کیفیت
 
 از پوشه `frontend` اجرا کنید:
