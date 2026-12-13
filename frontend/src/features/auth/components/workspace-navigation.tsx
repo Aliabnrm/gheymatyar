@@ -1,8 +1,17 @@
 import Link from "next/link";
-import { ArrowLeftRight, Box, LayoutGrid, UserRound, Files, ListChecks } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Box,
+  LayoutGrid,
+  UserRound,
+  Files,
+  ListChecks,
+  Search,
+} from "lucide-react";
 
 const routes = [
   { href: "/overview", label: "نمای کلی", icon: LayoutGrid },
+  { href: "/current-prices", label: "قیمت جاری کالاها", icon: Search },
   { href: "/suppliers", label: "تأمین‌کنندگان", icon: Box },
   { href: "/price-lists", label: "لیست‌های قیمت", icon: Files },
   { href: "/review-queue", label: "صف بررسی", icon: ListChecks },

@@ -150,6 +150,18 @@ class PriceListVersionItemRecord(Base):
             "source_row_number",
             "id",
         ),
+        Index(
+            "ix_price_list_items_code_trgm",
+            "product_code_normalized",
+            postgresql_using="gin",
+            postgresql_ops={"product_code_normalized": "gin_trgm_ops"},
+        ),
+        Index(
+            "ix_price_list_items_name_trgm",
+            "product_name_normalized",
+            postgresql_using="gin",
+            postgresql_ops={"product_name_normalized": "gin_trgm_ops"},
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True)

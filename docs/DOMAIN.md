@@ -201,6 +201,16 @@ SourceDocument یا ImportRun نمی‌سازند:
 - Version و Itemهای تاریخی در هیچ transition تغییر نمی‌کنند.
 - هر تصمیم actor، زمان، note و Audit Event append-only دارد.
 
+## نمای عملیاتی جست‌وجوی قیمت جاری
+
+جست‌وجوی سراسری سازمان بر اساس CurrentPriceListVersion + Review APPROVED و Supplier
+فعال است. Version latest مرجع نیست؛ approved تاریخی نیز در نتیجه جاری نیست.
+کد یکسان میان Supplierها ادغام نمی‌شود. inactive فقط از نمای عملیاتی کنار می‌رود؛
+تاریخچه و pointer حفظ و پس از active شدن همان pointer دوباره نمایش داده می‌شود.
+واحد و تعداد بسته مستقل‌اند و قیمت بسته به قیمت هر عدد تبدیل نمی‌شود.
+منبع نتیجه، Item تغییرناپذیر و UUID همان Version است؛ شماره ردیف فایل offset جدول نیست.
+جست‌وجو normalization canonical موجود را reuse می‌کند و متن تاریخی را تغییر نمی‌دهد.
+
 ## اثر Version بر قیمت جاری
 
 - Historical baseline همان predecessor ذخیره‌شده Version است و برای گزارش

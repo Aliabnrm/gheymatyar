@@ -1,5 +1,15 @@
 # امنیت و حریم داده
 
+## جست‌وجوی قیمت جاری
+
+نتایج، count، گزینه‌های برند و lookup مستقیم Item همه organization نشست را در SQL
+اعمال می‌کنند. UUID خارجی مجوز نیست و source mismatch مانند 404 ناموجود رفتار
+می‌کند. GETهای جدید و خطاهایشان private/no-store هستند؛ فایل، object key، raw_row
+و actor email در لیست ارسال نمی‌شوند. جست‌وجو literal escaped و SQL پارامتری است.
+نسخه آماده/ردشده و Supplier غیرفعال وارد نمای عملیاتی نمی‌شوند. نمایش نام کالا و
+فایل فقط text escaped است؛ هیچ HTML سلول اجرا نمی‌شود. تست race و tenancy روی
+PostgreSQL واقعی و تست escaping روی component اجرا می‌شوند.
+
 ## دارایی‌های حساس
 
 - فایل اصلی تأمین‌کننده

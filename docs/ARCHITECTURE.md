@@ -35,6 +35,17 @@ PostgreSQL منبع persistence حساب‌ها، نشست‌ها، تأمین�
 فقط با اقدام صریح کاربر PriceListVersion می‌سازد و هیچ Versionی خودکار approved یا
 current نمی‌شود.
 
+## read model قیمت جاری
+
+در price_lists یک read port اختصاصی CurrentPriceReader با DTOهای framework-neutral
+و use caseهای search/brands/source وجود دارد. adapter SQLAlchemy، pointer و review
+و supplier/items/source metadata را tenant-scoped join و صفحه‌بندی می‌کند؛ نه Excel
+خوانده می‌شود و نه projection مستقلِ قابل staleشدن نگه می‌داریم. count و rows در
+transaction کوتاه REPEATABLE READ READ ONLY هستند. schema canonical تغییر ندارد؛
+migration 0011 فقط pg_trgm و دو index GIN دارد. frontend feature current-prices
+با service/Zod، model URL، hook هماهنگی و componentهای نمایشی کوچک پیاده شده است.
+جزئیات و trade-offها در ADR 0013 و راهنمای آموزشی همین قابلیت آمده است.
+
 ## قانون وابستگی
 
     presentation -> application -> domain

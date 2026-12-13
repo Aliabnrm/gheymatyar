@@ -16,6 +16,7 @@ import {
   PriceListVersionSchema,
 } from "@/services/price-list-versions/price-list-versions.schema";
 import { supplierKeys } from "@/services/suppliers";
+import { currentPriceKeys } from "@/services/current-prices/current-prices.keys";
 
 import { IMPORT_API_FIXTURE } from "../../../fixtures/price-list-imports";
 import {
@@ -208,7 +209,16 @@ describe("price-list version hooks", () => {
         offset: 0,
       });
       const supplierKey = supplierKeys.detail(supplierId);
-      for (const key of [detailKey, listKey, currentKey, auditKey, impactKey, supplierKey]) {
+      const catalogKey = currentPriceKeys.all;
+      for (const key of [
+        detailKey,
+        listKey,
+        currentKey,
+        auditKey,
+        impactKey,
+        supplierKey,
+        catalogKey,
+      ]) {
         client.setQueryData(key, {});
       }
       decisionMock.mockResolvedValue(ApprovalResultSchema.parse(APPROVAL_RESULT_API_FIXTURE));
@@ -235,7 +245,15 @@ describe("price-list version hooks", () => {
       );
 
       expect(decisionMock).toHaveBeenCalledTimes(1);
-      for (const key of [detailKey, listKey, currentKey, auditKey, impactKey, supplierKey]) {
+      for (const key of [
+        detailKey,
+        listKey,
+        currentKey,
+        auditKey,
+        impactKey,
+        supplierKey,
+        catalogKey,
+      ]) {
         expect(client.getQueryState(key)?.isInvalidated).toBe(true);
       }
       client.clear();

@@ -4,6 +4,7 @@ import { useSessionMutation } from "@/core/query/use-session-mutation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiRequestError } from "@/core/api/api-error";
+import { currentPriceKeys } from "@/services/current-prices/current-prices.keys";
 
 import {
   createSupplierApi,
@@ -69,6 +70,7 @@ export function useUpdateSupplierMutation() {
     mutationFn: ({ supplierId, input }) => updateSupplierApi(supplierId, input),
     retry: false,
     onSuccess: (supplier) => {
+      void queryClient.invalidateQueries({ queryKey: currentPriceKeys.all });
       void queryClient.invalidateQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(supplierKeys.detail(supplier.id), supplier);
       void queryClient.invalidateQueries({ queryKey: supplierKeys.lists() });

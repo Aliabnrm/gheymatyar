@@ -27,6 +27,15 @@ def add_security_headers(response: Response, *, environment: AppEnvironment) -> 
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
 
+def add_private_price_headers(response: Response, path: str) -> None:
+    if path.startswith("/api/v1/current-prices") or (
+        path.startswith("/api/v1/suppliers/")
+        and "/price-list-versions/" in path
+        and "/items/" in path
+    ):
+        response.headers["Cache-Control"] = "private, no-store"
+
+
 class RequestContextMiddleware(BaseHTTPMiddleware):
     def __init__(self, app: ASGIApp, *, environment: AppEnvironment) -> None:
         super().__init__(app)
@@ -49,6 +58,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
             response.headers["X-Request-ID"] = request_id
+            add_private_price_headers(response, request.url.path)
             add_security_headers(response, environment=self._environment)
             _logger.info(
                 "درخواست HTTP تکمیل شد.",

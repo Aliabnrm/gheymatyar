@@ -84,6 +84,15 @@ echo بسازید:
 
 CLI از Register use case اصلی استفاده و نشست موقت بدون Cookie را فوراً revoke می‌کند.
 
+## جست‌وجوی قیمت جاری
+
+GETهای `/api/v1/current-prices`، `/brands` و lookup مستقیم Item نسخه، فقط‌خواندنی
+و tenant-scoped هستند. source از PostgreSQL می‌آید، نه از S3؛ pagination/filter
+در SQL و snapshot هر صفحه REPEATABLE READ READ ONLY است. migration `20261213_0011`
+فقط pg_trgm و دو GIN اضافه می‌کند. نقش استقرار باید مجوز provisioning extension
+داشته باشد؛ startup برنامه آن را ایجاد نمی‌کند. برای دیتابیس بزرگ، قفل ایجاد index
+را پیش از استقرار ارزیابی کنید. شرح API و benchmark در docs/API و docs/benchmarks است.
+
 ## کنترل کیفیت
 
     uv run ruff format --check app tests

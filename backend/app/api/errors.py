@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import Settings
-from app.core.middleware import add_security_headers, get_request_id
+from app.core.middleware import add_private_price_headers, add_security_headers, get_request_id
 from app.modules.accounts.domain.errors import AccountError, AccountErrorCode
 from app.modules.price_lists.domain.approval_errors import (
     PriceListApprovalError,
@@ -53,6 +53,7 @@ def _error_response(
     )
     if request.url.path.startswith("/api/v1/auth/"):
         response.headers["Cache-Control"] = "no-store"
+    add_private_price_headers(response, request.url.path)
     settings = request.app.state.settings
     if not isinstance(settings, Settings):
         raise RuntimeError("Application settings are not configured")
