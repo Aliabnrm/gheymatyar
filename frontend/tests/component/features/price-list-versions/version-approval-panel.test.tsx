@@ -75,6 +75,7 @@ describe("VersionApprovalPanel", () => {
     mocks.approveAsync.mockResolvedValue({});
     renderPanel();
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "بررسی تأیید نسخه" }));
     const approveButton = screen.getByRole("button", {
       name: "تأیید و انتخاب قیمت جاری",
     });
@@ -106,8 +107,13 @@ describe("VersionApprovalPanel", () => {
     await user.click(screen.getByRole("button", { name: "ثبت رد نسخه" }));
     expect(screen.getByRole("alert")).toHaveTextContent("تأیید صریح رد نسخه الزامی است");
 
+    await user.click(screen.getByRole("checkbox", { name: "رد نهایی این نسخه را تأیید می‌کنم." }));
     await user.keyboard("{Escape}");
     expect(screen.queryByLabelText("دلیل رد نسخه")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "رد نسخه" }));
+    expect(
+      screen.getByRole("checkbox", { name: "رد نهایی این نسخه را تأیید می‌کنم." }),
+    ).not.toBeChecked();
   });
 
   it("submits a trimmed rejection reason", async () => {
@@ -187,7 +193,7 @@ describe("VersionApprovalPanel", () => {
   it("blocks approval without a pinned report but keeps rejection available", async () => {
     renderPanel(true, "READY_FOR_REVIEW", null);
     expect(screen.getByText(/گزارش اثر بر قیمت جاری باید با مبنای ثابت/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "تأیید و انتخاب قیمت جاری" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "بررسی تأیید نسخه" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "رد نسخه" })).toBeEnabled();
   });
 
@@ -228,6 +234,7 @@ describe("VersionApprovalPanel", () => {
     );
     renderPanel();
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "بررسی تأیید نسخه" }));
     const confirmation = screen.getByRole("checkbox", {
       name: /تغییرات نسخه را بررسی کردم/,
     });

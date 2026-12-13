@@ -6,6 +6,7 @@ from app.modules.price_lists.presentation.import_router import router as price_l
 from app.modules.price_lists.presentation.mapping_router import router as mapping_router
 from app.modules.price_lists.presentation.router import router as price_lists_router
 from app.modules.price_lists.presentation.version_router import router as price_list_versions_router
+from app.modules.price_lists.presentation.workspace_router import router as workspace_router
 from app.modules.suppliers.presentation.router import router as suppliers_router
 
 root_router = APIRouter()
@@ -18,4 +19,5 @@ api_v1_router.include_router(price_list_imports_router)
 api_v1_router.include_router(suppliers_router)
 api_v1_router.include_router(mapping_router)
 api_v1_router.include_router(price_list_versions_router)
+api_v1_router.include_router(workspace_router)
 root_router.include_router(api_v1_router)

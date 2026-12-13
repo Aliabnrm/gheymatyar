@@ -16,11 +16,15 @@ class NormalizedSupplierName:
     normalized_name: str
 
 
-def normalize_supplier_name(value: str) -> NormalizedSupplierName:
-    display_name = _WHITESPACE.sub(
+def clean_supplier_text(value: str) -> str:
+    return _WHITESPACE.sub(
         " ",
         unicodedata.normalize("NFKC", value).translate(_PERSIAN_CHARACTER_TRANSLATION),
     ).strip()
+
+
+def normalize_supplier_name(value: str) -> NormalizedSupplierName:
+    display_name = clean_supplier_text(value)
     if not MIN_SUPPLIER_NAME_LENGTH <= len(display_name) <= MAX_SUPPLIER_NAME_LENGTH:
         raise SupplierError(
             SupplierErrorCode.INVALID_SUPPLIER_NAME,

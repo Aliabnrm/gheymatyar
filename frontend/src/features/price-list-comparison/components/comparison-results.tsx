@@ -1,4 +1,7 @@
-import { formatInteger } from "@/utils/format";
+"use client";
+import { useState } from "react";
+import { PaginationControls } from "@/components/shared/pagination-controls";
+import { formatPaginationRange, formatInteger } from "@/utils/format";
 import type {
   ComparisonItem,
   ComparisonResponse,
@@ -22,6 +25,8 @@ export function ComparisonResults({
   visibleItems,
   onFilterChange,
 }: ComparisonResultsProps) {
+  const [offset, setOffset] = useState(0);
+  const limit = 50;
   return (
     <section className="results" aria-live="polite">
       <div className="section-heading results__heading">
@@ -53,7 +58,10 @@ export function ComparisonResults({
                 className={filter === option.id ? "filter-chip is-active" : "filter-chip"}
                 type="button"
                 key={option.id}
-                onClick={() => onFilterChange(option.id)}
+                onClick={() => {
+                  setOffset(0);
+                  onFilterChange(option.id);
+                }}
                 aria-pressed={filter === option.id}
               >
                 {option.label}
@@ -61,7 +69,19 @@ export function ComparisonResults({
             ))}
           </div>
         </div>
-        <ComparisonTable items={visibleItems} />
+        <ComparisonTable items={visibleItems.slice(offset, offset + limit)} />
+        {visibleItems.length > limit && (
+          <div className="p-4">
+            <PaginationControls
+              offset={offset}
+              limit={limit}
+              total={visibleItems.length}
+              onOffsetChange={setOffset}
+            >
+              {formatPaginationRange(offset, limit, visibleItems.length)}
+            </PaginationControls>
+          </div>
+        )}
       </div>
 
       <aside className="risk-note">

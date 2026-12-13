@@ -93,7 +93,13 @@ export function ImportChangeReview({
           </p>
           <ChangeSummaryCards summary={data.summary} />
           <ChangeTypeFilters value={changeType} onChange={selectFilter} label="فیلتر نوع تغییر" />
-          <PriceListChangeTable items={data.items} />
+          <PriceListChangeTable
+            items={data.items}
+            sources={{
+              previous: `/suppliers/${supplierId}/price-list-versions/${data.baselineVersion.id}`,
+              current: `/suppliers/${supplierId}/imports/${importId}`,
+            }}
+          />
           <PaginationControls
             offset={offset}
             limit={limit}

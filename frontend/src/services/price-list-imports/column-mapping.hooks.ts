@@ -37,6 +37,7 @@ export function useRerunImportMutation(supplierId: string, importId: string) {
     mutationFn: (mapping) => rerunImportApi(supplierId, importId, mapping),
     retry: false,
     onSuccess: async (result) => {
+      void client.invalidateQueries({ queryKey: ["workspace"] });
       await client.invalidateQueries({
         queryKey: priceListImportKeys.bySupplier(supplierId),
       });

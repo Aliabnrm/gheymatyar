@@ -31,7 +31,7 @@ export function usePriceListComparison() {
     else setNewFileState(file);
 
     setValidationError(null);
-    if (comparisonMutation.isError) comparisonMutation.reset();
+    comparisonMutation.reset();
   }
 
   function compare() {

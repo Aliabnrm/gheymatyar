@@ -49,6 +49,7 @@ export const UpdateSupplierInputSchema = z
 
 export const SupplierListFiltersSchema = z
   .object({
+    q: z.string().trim().max(120).optional(),
     status: SupplierStatusFilterSchema.default("active"),
     limit: z.number().int().min(1).max(100).default(20),
     offset: z.number().int().nonnegative().default(0),

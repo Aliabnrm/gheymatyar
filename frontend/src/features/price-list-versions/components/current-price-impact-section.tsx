@@ -12,8 +12,12 @@ import type { useCurrentPriceImpactReview } from "../hooks/use-current-price-imp
 export function CurrentPriceImpactSection({
   review,
   historicalBaselineId,
+  supplierId,
+  sourceImportId,
 }: {
   review: ReturnType<typeof useCurrentPriceImpactReview>;
+  supplierId: string;
+  sourceImportId: string;
   historicalBaselineId: string | null;
 }) {
   const report = review.report;
@@ -70,7 +74,13 @@ export function CurrentPriceImpactSection({
             onChange={review.selectChangeType}
             label="فیلتر اثر بر قیمت جاری"
           />
-          <PriceListChangeTable items={report.items} />
+          <PriceListChangeTable
+            items={report.items}
+            sources={{
+              previous: `/suppliers/${supplierId}/price-list-versions/${report.baselineVersion.id}#version-source`,
+              current: `/suppliers/${supplierId}/imports/${sourceImportId}`,
+            }}
+          />
           <PaginationControls
             {...review.filters}
             total={report.total}

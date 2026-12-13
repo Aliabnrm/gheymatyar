@@ -134,12 +134,15 @@ describe("VersionDetailsPage current-price impact", () => {
         name: "تغییرات نسبت به نسخه قبلی ثبت‌شده",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "اثر این نسخه بر قیمت جاری" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "اثر این نسخه بر قیمت جاری" })).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "اثر بر قیمت جاری" }));
+    expect(screen.getByRole("heading", { name: "اثر این نسخه بر قیمت جاری" })).toBeVisible();
     expect(screen.getByText(/مبنای تاریخی: نسخه ۲/)).toBeInTheDocument();
     expect(screen.getByText(/مبنای عملیاتی: قیمت جاری نسخه ۱/)).toBeInTheDocument();
     expect(screen.getAllByText("001-A").length).toBeGreaterThanOrEqual(2);
 
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "بررسی تأیید نسخه" }));
     await user.click(screen.getByRole("checkbox", { name: /تغییرات نسخه را بررسی کردم/ }));
     await user.click(screen.getByRole("button", { name: "تأیید و انتخاب قیمت جاری" }));
 
@@ -161,6 +164,7 @@ describe("VersionDetailsPage current-price impact", () => {
       <VersionDetailsPage supplierId={IMPORT_API_FIXTURE.supplier.id} versionId={VERSION_ID} />,
     );
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "اثر بر قیمت جاری" }));
     const impactFilters = screen.getByLabelText("فیلتر اثر بر قیمت جاری");
     await user.click(
       within(impactFilters).getByRole("button", {
@@ -180,6 +184,7 @@ describe("VersionDetailsPage current-price impact", () => {
     expect(screen.getByText(/اولین قیمت جاری خواهد شد/)).toBeInTheDocument();
 
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "بررسی تأیید نسخه" }));
     await user.click(screen.getByRole("checkbox", { name: /تغییرات نسخه را بررسی کردم/ }));
     await user.click(screen.getByRole("button", { name: "تأیید و انتخاب قیمت جاری" }));
     await waitFor(() =>
@@ -196,6 +201,7 @@ it("blocks approval on a report refetch failure even when cached data exists", a
   const view = render(
     <VersionDetailsPage supplierId={IMPORT_API_FIXTURE.supplier.id} versionId={VERSION_ID} />,
   );
+  await userEvent.setup().click(screen.getByRole("button", { name: "بررسی تأیید نسخه" }));
   await userEvent
     .setup()
     .click(screen.getByRole("checkbox", { name: /تغییرات نسخه را بررسی کردم/ }));

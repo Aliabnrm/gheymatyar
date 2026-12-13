@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from ..domain.normalization import clean_supplier_text
 from .dto import SupplierPage, SupplierStatusFilter
 from .ports import SupplierStore
 
@@ -15,10 +16,12 @@ class ListSuppliers:
         status: SupplierStatusFilter,
         limit: int,
         offset: int,
+        search: str = "",
     ) -> SupplierPage:
         return await self._store.list(
             organization_id=organization_id,
             status=status,
+            search=clean_supplier_text(search).casefold(),
             limit=limit,
             offset=offset,
         )

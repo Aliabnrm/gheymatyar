@@ -1,5 +1,5 @@
 export const AUTH_ROUTES = {
-  dashboard: "/",
+  dashboard: "/overview",
   login: "/login",
   loginAfterLogout: "/login?reason=logged-out",
   loginAfterSessionExpired: "/login?reason=session-expired",

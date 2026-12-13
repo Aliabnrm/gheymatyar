@@ -5,7 +5,8 @@ import Link from "next/link";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { WorkspaceDialog } from "@/components/shared/workspace-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImportHistory } from "@/features/price-list-imports";
 import { CurrentVersionCard, VersionHistory } from "@/features/price-list-versions";
@@ -18,6 +19,7 @@ import { useSupplierEditor } from "../hooks/use-supplier-editor";
 import { SupplierNameForm } from "../forms/supplier-name-form";
 
 export function SupplierDetailsPage({ supplierId }: { supplierId: string }) {
+  const [renaming, setRenaming] = useState(false);
   const account = useCurrentAccountQuery();
   const supplier = useSupplierQuery(supplierId);
   const editor = useSupplierEditor(supplierId, supplier.data);
@@ -55,40 +57,56 @@ export function SupplierDetailsPage({ supplierId }: { supplierId: string }) {
   const data = supplier.data;
 
   return (
-    <main className="mx-auto grid max-w-3xl gap-8 px-5 py-10">
+    <main className="workspace-page grid gap-6">
       <SupplierPageHeader
         title={data.name}
         description="فایل‌های قیمت، نسخه جاری و سابقه بررسی این تأمین‌کننده."
         action={
-          <Button asChild variant="outline">
-            <Link href="/suppliers">
-              <ArrowRight aria-hidden="true" /> بازگشت
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {isOwner && (
+              <Button
+                variant="outline"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  editor.name.reset();
+                  setRenaming(true);
+                }}
+              >
+                ویرایش نام
+              </Button>
+            )}
+            <Button asChild variant="outline">
+              <Link href="/suppliers">
+                <ArrowRight aria-hidden="true" /> بازگشت
+              </Link>
+            </Button>
+          </div>
         }
       />
-      <SupplierStatusCard data={data} isOwner={isOwner} editor={editor} />
-      {isOwner ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>ویرایش نام</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SupplierNameForm
-              key={data.id}
-              initialName={data.name}
-              submitLabel="ذخیره نام"
-              pendingLabel="در حال ذخیره…"
-              isPending={editor.pending}
-              error={editor.name.error}
-              onSubmit={editor.rename}
-            />
-          </CardContent>
-        </Card>
+      {isOwner && renaming ? (
+        <WorkspaceDialog
+          title="ویرایش تأمین‌کننده"
+          onClose={() => setRenaming(false)}
+          dismissible={!editor.pending}
+        >
+          <SupplierNameForm
+            key={data.id}
+            initialName={data.name}
+            submitLabel="ذخیره نام"
+            pendingLabel="در حال ذخیره…"
+            isPending={editor.pending}
+            error={editor.name.error}
+            onSubmit={async (input) => {
+              if (await editor.rename(input)) setRenaming(false);
+            }}
+          />
+        </WorkspaceDialog>
       ) : null}
-      <CurrentVersionCard supplierId={supplierId} />
+
       <ImportHistory supplierId={supplierId} supplierIsActive={data.isActive} />
+      <CurrentVersionCard supplierId={supplierId} />
       <VersionHistory supplierId={supplierId} />
+      <SupplierStatusCard data={data} isOwner={isOwner} editor={editor} />
     </main>
   );
 }

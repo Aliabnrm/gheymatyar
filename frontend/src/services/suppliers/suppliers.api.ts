@@ -25,6 +25,7 @@ export function listSuppliersApi(
     limit: String(parsed.limit),
     offset: String(parsed.offset),
   });
+  if (parsed.q) query.set("q", parsed.q);
   return apiRequest({
     path: `${SUPPLIERS_PATH}?${query}`,
     signal,

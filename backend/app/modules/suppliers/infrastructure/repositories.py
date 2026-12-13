@@ -46,8 +46,11 @@ class SqlAlchemySupplierStore:
         status: SupplierStatusFilter,
         limit: int,
         offset: int,
+        search: str = "",
     ) -> SupplierPage:
         filters = [SupplierRecord.organization_id == organization_id]
+        if search:
+            filters.append(SupplierRecord.normalized_name.contains(search, autoescape=True))
         if status is SupplierStatusFilter.ACTIVE:
             filters.append(SupplierRecord.is_active.is_(True))
         elif status is SupplierStatusFilter.INACTIVE:

@@ -8,7 +8,7 @@ export function ComparisonWorkspace() {
   const comparison = usePriceListComparison();
 
   return (
-    <div className="container workspace">
+    <div className="grid min-w-0 gap-5">
       <UploadPanel
         oldFile={comparison.oldFile}
         newFile={comparison.newFile}

@@ -589,3 +589,12 @@ Current عوض شده باشد، پاسخ `409 CURRENT_PRICE_VERSION_CHANGED` ا
 - `CURRENT_PRICE_VERSION_INVALID` (409)
 - `PRICE_LIST_VERSION_NOT_READY_FOR_REVIEW` (409)
 - `PRICE_LIST_VERSION_NOT_FOUND` (404)
+
+## داده خواندنی فضای کاری
+
+هر دو مسیر از نشست OWNER یا OPERATOR سازمان را به دست می‌آورند. این خواندن‌ها روی snapshot پایدار PostgreSQL انجام می‌شوند. هیچ مسیر عمومی فایل یا کلید storage در پاسخ نیست.
+
+- GET /api/v1/workspace/overview تعداد تأمین‌کننده فعال، همه اجراهای Import (شامل rerun)، نسخه‌های قابل تصمیم و نسخه‌های Approved تاریخی را همراه پنج مورد اول صف و چهار اجرای اخیر می‌دهد. نمونه سازمان خالی: `{"active_suppliers":0,"total_imports":0,"pending_versions":0,"approved_versions":0,"queue":[],"recent":[]}`.
+- GET /api/v1/workspace/records?view=queue&limit=20&offset=0 یک پاسخ مانند `{"items":[],"total":0}` می‌دهد. مقدار view یکی از all، queue، approved، rejected، failed و draft است. هر سطر یک ImportRun است و اطلاعات Version ساخته‌شده را در صورت وجود همراه دارد. draft فقط پیش‌نویس هنوز نسخه‌نشده است. queue فقط آخرین نسخه آماده تصمیمِ تأمین‌کننده فعال را برمی‌گرداند. مرتب‌سازی بر اساس زمان ورود و سپس UUID پایدار است. سقف limit برابر ۱۰۰ است.
+
+در GET /api/v1/suppliers پارامتر اختیاری `q` تا ۱۲۰ نویسه از نام تأمین‌کننده را می‌پذیرد. قید سازمان، وضعیت و جست‌وجو روی تعداد کل و اقلام صفحه یکسان اعمال می‌شوند. نمونه `GET /api/v1/suppliers?status=active&q=شبکه&limit=20&offset=0`. «ي/ی» و «ك/ک» و فاصله‌ها طبق قواعد نام تأمین‌کننده عادی‌سازی می‌شوند و علامت‌های درصد و زیرخط معنای عادی خود را دارند.

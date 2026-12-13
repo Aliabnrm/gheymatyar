@@ -32,7 +32,7 @@ export function AuthPageShell({
   return (
     <AuthPageFrame>
       <section className="w-full max-w-[29rem]" aria-labelledby="auth-title">
-        <Card className="gap-0 border-white/15 bg-card/98 py-0 shadow-2xl">
+        <Card className="gap-0 border-border bg-card py-0">
           <CardHeader className="gap-6 px-6 pt-7 sm:px-9 sm:pt-9">
             <Link
               className="inline-flex w-fit items-center gap-3 text-foreground no-underline"
@@ -51,7 +51,6 @@ export function AuthPageShell({
               </span>
             </Link>
             <div className="grid gap-2">
-              <p className="text-xs font-extrabold tracking-wide text-primary">فضای کاری سازمانی</p>
               <CardTitle>
                 <h1 id="auth-title" className="text-2xl sm:text-[1.7rem]">
                   {title}

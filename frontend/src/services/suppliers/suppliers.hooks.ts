@@ -50,6 +50,7 @@ export function useCreateSupplierMutation() {
     mutationFn: createSupplierApi,
     retry: false,
     onSuccess: (supplier) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(supplierKeys.detail(supplier.id), supplier);
       void queryClient.invalidateQueries({ queryKey: supplierKeys.lists() });
     },
@@ -68,6 +69,7 @@ export function useUpdateSupplierMutation() {
     mutationFn: ({ supplierId, input }) => updateSupplierApi(supplierId, input),
     retry: false,
     onSuccess: (supplier) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(supplierKeys.detail(supplier.id), supplier);
       void queryClient.invalidateQueries({ queryKey: supplierKeys.lists() });
     },

@@ -58,11 +58,13 @@ export function ImportDetailsPage({
 
   const data = priceListImport.data;
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 px-5 py-10">
+    <main className="workspace-page grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="grid min-w-0 gap-2">
           <p className="text-sm text-muted-foreground">{data.supplier.name}</p>
-          <h1 className="break-words text-2xl font-bold">{data.sourceDocument.originalFilename}</h1>
+          <h1 className="break-words text-2xl font-bold">
+            <bdi>{data.sourceDocument.originalFilename}</bdi>
+          </h1>
           <ImportStatusBadge status={data.status} />
         </div>
         <Button asChild variant="outline">

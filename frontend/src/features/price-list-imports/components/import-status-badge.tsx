@@ -8,8 +8,6 @@ const STATUS_LABELS: Record<PriceListImportStatus, string> = {
 
 export function ImportStatusBadge({ status }: { status: PriceListImportStatus }) {
   return (
-    <Badge variant={status === "FAILED" ? "destructive" : "secondary"}>
-      {STATUS_LABELS[status]}
-    </Badge>
+    <Badge variant={status === "FAILED" ? "negative" : "pending"}>{STATUS_LABELS[status]}</Badge>
   );
 }

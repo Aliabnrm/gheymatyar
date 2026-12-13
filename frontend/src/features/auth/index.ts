@@ -6,3 +6,4 @@ export { ProtectedDashboard } from "./guards/protected-dashboard";
 export { ProtectedAppShell } from "./guards/protected-app-shell";
 export { PublicAuthGate } from "./guards/public-auth-gate";
 export { UnauthorizedSessionListener } from "./guards/unauthorized-session-listener";
+export { AccountPage } from "./components/account-page";

@@ -76,9 +76,16 @@ describe("ProtectedDashboard", () => {
     render(<ProtectedDashboard />);
 
     expect(screen.getByTestId("workspace")).toBeInTheDocument();
-    expect(screen.getByText("شرکت نمونه")).toBeInTheDocument();
+    expect(screen.getAllByText("شرکت نمونه")).toHaveLength(2);
     expect(screen.getByText("owner@example.com")).toBeInTheDocument();
     expect(screen.getByText("مالک")).toBeInTheDocument();
+  });
+
+  it("links to the overview and keeps the direct comparison route available", () => {
+    mocks.query = { ...mocks.query, isSuccess: true, data: AUTH_ACCOUNT_FIXTURE };
+    render(<ProtectedDashboard />);
+    expect(screen.getByRole("link", { name: "نمای کلی" })).toHaveAttribute("href", "/overview");
+    expect(screen.getByRole("link", { name: "مقایسه دو فایل" })).toHaveAttribute("href", "/");
   });
 
   it("offers a retry for a recoverable account request failure", async () => {

@@ -44,7 +44,7 @@ export function ImportUploadPage({ supplierId }: { supplierId: string }) {
   }
 
   return (
-    <main className="mx-auto grid max-w-3xl gap-8 px-5 py-10">
+    <main className="workspace-page grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="grid gap-2">
           <p className="text-sm text-muted-foreground">{supplier.data.name}</p>

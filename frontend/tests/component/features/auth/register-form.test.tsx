@@ -62,7 +62,7 @@ describe("RegisterForm", () => {
       email: "owner@example.com",
       password: "a-secure-password",
     });
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/overview"));
   });
 
   it.each([

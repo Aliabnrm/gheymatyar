@@ -42,8 +42,8 @@ export function useVersionDecision({
   const canApprove =
     reviewStatus === "READY_FOR_REVIEW" && isOwner && approvalBlockedMessage === null;
 
-  async function approveVersion(): Promise<void> {
-    if (!approvalConfirmed || pending || !canApprove || !approvalContext) return;
+  async function approveVersion(): Promise<boolean> {
+    if (!approvalConfirmed || pending || !canApprove || !approvalContext) return false;
     setSuccessMessage(null);
     approve.reset();
     reject.reset();
@@ -58,12 +58,13 @@ export function useVersionDecision({
         },
       });
       setSuccessMessage("نسخه تأیید شد و به‌عنوان قیمت جاری انتخاب شد.");
+      return true;
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 409) {
         setApprovalConfirmed(false);
         onApprovalConflict();
       }
-      // Safe mutation error is rendered below.
+      return false;
     }
   }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { CreateSupplierForm } from "./create-supplier-form";
 import { Plus, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,7 +14,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentAccountQuery } from "@/services/auth";
 import { useSuppliersQuery, type SupplierStatusFilter } from "@/services/suppliers";
 
-import { formatPaginationRange } from "@/utils/format";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
+import { formatDateTime, formatPaginationRange } from "@/utils/format";
 import { SupplierPageHeader } from "./supplier-page-header";
 import { SupplierStatusBadge } from "./supplier-status-badge";
 
@@ -22,12 +32,15 @@ const STATUS_LABELS: Record<SupplierStatusFilter, string> = {
   all: "همه",
 };
 
-export function SuppliersListPage() {
+export function SuppliersListPage({ upload = false }: { upload?: boolean } = {}) {
   const [status, setStatus] = useState<SupplierStatusFilter>("active");
   const [offset, setOffset] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [input, setInput] = useState("");
+  const [query, setQuery] = useState("");
   const limit = 20;
   const account = useCurrentAccountQuery();
-  const suppliers = useSuppliersQuery({ status, limit, offset });
+  const suppliers = useSuppliersQuery({ status, limit, offset, q: query });
   const isOwner = account.data?.membership.role === "OWNER";
 
   function changeStatus(next: SupplierStatusFilter): void {
@@ -36,36 +49,64 @@ export function SuppliersListPage() {
   }
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 px-5 py-10">
+    <main className="workspace-page grid gap-5">
       <SupplierPageHeader
-        title="تأمین‌کنندگان"
-        description="هویت هر لیست قیمت از این بخش مشخص می‌شود و داده‌ها فقط در سازمان جاری قابل مشاهده‌اند."
+        title={upload ? "انتخاب تأمین‌کننده برای بارگذاری" : "تأمین‌کنندگان"}
+        description={
+          upload
+            ? "از ردیف تأمین‌کننده فعال، بارگذاری فایل را انتخاب کنید."
+            : "فهرست تأمین‌کنندگان و تاریخچه لیست‌های قیمت سازمان"
+        }
         action={
           isOwner ? (
-            <Button asChild>
-              <Link href="/suppliers/new">
-                <Plus aria-hidden="true" />
-                تأمین‌کننده جدید
-              </Link>
+            <Button type="button" aria-haspopup="dialog" onClick={() => setCreating(true)}>
+              <Plus aria-hidden="true" /> افزودن تأمین‌کننده
             </Button>
           ) : undefined
         }
       />
 
-      <div className="flex flex-wrap gap-2" aria-label="فیلتر وضعیت">
-        {(Object.keys(STATUS_LABELS) as SupplierStatusFilter[]).map((value) => (
-          <Button
-            key={value}
-            type="button"
-            size="sm"
-            variant={status === value ? "secondary" : "outline"}
-            aria-pressed={status === value}
-            onClick={() => changeStatus(value)}
-          >
-            {STATUS_LABELS[value]}
-          </Button>
-        ))}
-      </div>
+      {creating && isOwner && <CreateSupplierForm onClose={() => setCreating(false)} />}
+      <form
+        className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setQuery(input.trim());
+          setOffset(0);
+        }}
+      >
+        <Input
+          type="search"
+          aria-label="جست‌وجوی تأمین‌کننده"
+          placeholder="نام تأمین‌کننده…"
+          maxLength={120}
+          className="sm:w-72"
+          value={input}
+          onChange={(event) => {
+            setInput(event.target.value);
+            if (!event.target.value) {
+              setQuery("");
+              setOffset(0);
+            }
+          }}
+        />
+        <select
+          aria-label="فیلتر وضعیت"
+          className="min-h-11 rounded-lg border bg-card px-3 text-sm"
+          value={status}
+          onChange={(event) => changeStatus(event.target.value as SupplierStatusFilter)}
+        >
+          {(Object.keys(STATUS_LABELS) as SupplierStatusFilter[]).map((value) => (
+            <option key={value} value={value}>
+              {STATUS_LABELS[value]}
+            </option>
+          ))}
+        </select>
+        <Button type="submit" variant="outline">
+          جست‌وجو
+        </Button>
+      </form>
 
       {suppliers.isPending ? (
         <div className="grid gap-3" role="status" aria-label="در حال دریافت تأمین‌کنندگان">
@@ -89,7 +130,11 @@ export function SuppliersListPage() {
       {suppliers.data?.items.length === 0 ? (
         <Card>
           <CardContent className="grid justify-items-center gap-3 py-12 text-center">
-            <h2 className="font-semibold">تأمین‌کننده‌ای در این وضعیت وجود ندارد.</h2>
+            <h2 className="font-semibold">
+              {query
+                ? "تأمین‌کننده‌ای با این نام پیدا نشد."
+                : "تأمین‌کننده‌ای در این وضعیت وجود ندارد."}
+            </h2>
             <p className="text-sm text-muted-foreground">
               {isOwner
                 ? "برای شروع، اولین تأمین‌کننده سازمان را ثبت کنید."
@@ -106,24 +151,53 @@ export function SuppliersListPage() {
 
       {suppliers.data ? (
         <div className="grid gap-3">
-          {suppliers.data.items.map((supplier) => (
-            <Card key={supplier.id}>
-              <CardContent className="flex flex-wrap items-center justify-between gap-4 py-5">
-                <div>
-                  <Link
-                    className="font-semibold hover:underline"
-                    href={`/suppliers/${supplier.id}`}
-                  >
-                    {supplier.name}
-                  </Link>
-                  <p className="mt-1 text-xs text-muted-foreground" dir="ltr">
-                    {supplier.id}
-                  </p>
-                </div>
-                <SupplierStatusBadge isActive={supplier.isActive} />
-              </CardContent>
-            </Card>
-          ))}
+          {suppliers.data.items.length > 0 && (
+            <section className="workspace-panel">
+              <h2>فهرست تأمین‌کنندگان</h2>
+              <Table>
+                <caption className="sr-only">وضعیت و عملیات تأمین‌کنندگان</caption>
+                <TableHeader>
+                  <TableRow>
+                    {["نام تأمین‌کننده", "وضعیت", "زمان ثبت", "عملیات"].map((label) => (
+                      <TableHead scope="col" key={label}>
+                        {label}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {suppliers.data.items.map((supplier) => (
+                    <TableRow key={supplier.id}>
+                      <TableCell>
+                        <Link
+                          className="font-bold text-primary hover:underline"
+                          href={`/suppliers/${supplier.id}`}
+                        >
+                          {supplier.name}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <SupplierStatusBadge isActive={supplier.isActive} />
+                      </TableCell>
+                      <TableCell>{formatDateTime(supplier.createdAt)}</TableCell>
+                      <TableCell>
+                        {supplier.isActive ? (
+                          <Link
+                            className="font-semibold text-primary"
+                            href={`/suppliers/${supplier.id}/imports/new`}
+                          >
+                            بارگذاری فایل
+                          </Link>
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </section>
+          )}
           <PaginationControls
             offset={offset}
             limit={limit}

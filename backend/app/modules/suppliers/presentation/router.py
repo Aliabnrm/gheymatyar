@@ -44,6 +44,7 @@ async def list_suppliers(
     supplier_status: Annotated[
         Literal["active", "inactive", "all"], Query(alias="status")
     ] = "active",
+    q: Annotated[str, Query(max_length=120)] = "",
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SupplierListResponse:
@@ -52,6 +53,7 @@ async def list_suppliers(
         status=SupplierStatusFilter(supplier_status),
         limit=limit,
         offset=offset,
+        search=q,
     )
     return SupplierListResponse.from_page(page)
 

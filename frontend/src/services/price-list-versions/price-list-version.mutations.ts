@@ -47,6 +47,7 @@ export function useCreatePriceListVersionMutation() {
     retry: false,
     throwOnError: false,
     onSuccess: (version, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(
         priceListVersionKeys.detail(variables.supplierId, version.id),
         version,
@@ -85,6 +86,7 @@ function refreshDecisionQueries(
   supplierId: string,
   versionId: string,
 ): void {
+  void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   void queryClient.invalidateQueries({
     queryKey: priceListVersionKeys.detail(supplierId, versionId),
   });

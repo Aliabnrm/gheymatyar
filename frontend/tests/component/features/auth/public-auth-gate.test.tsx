@@ -56,7 +56,7 @@ describe("PublicAuthGate", () => {
       </PublicAuthGate>,
     );
 
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/overview"));
     expect(screen.queryByTestId("public-content")).not.toBeInTheDocument();
   });
 });

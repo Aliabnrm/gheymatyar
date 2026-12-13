@@ -49,6 +49,12 @@ async def test_owner_can_create_list_get_update_and_reactivate_supplier(
     assert listed.json()["total"] == 1
     assert (await api_client.get(f"/api/v1/suppliers/{supplier_id}")).status_code == 200
 
+    matching = await api_client.get("/api/v1/suppliers", params={"q": "كننده acm"})
+    assert [row["id"] for row in matching.json()["items"]] == [supplier_id]
+    for term in ("غایب", "%", "_"):
+        empty = await api_client.get("/api/v1/suppliers", params={"q": term})
+        assert empty.json()["total"] == 0
+
     deactivated = await api_client.patch(
         f"/api/v1/suppliers/{supplier_id}",
         json={"is_active": False},

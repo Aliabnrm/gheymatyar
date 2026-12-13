@@ -11,10 +11,12 @@ import { ChangeTypeFilters } from "./change-type-filters";
 import { PriceListChangeTable } from "./price-list-change-table";
 export function HistoricalVersionChanges({
   supplierId,
+  sourceImportId,
   versionId,
   versionNumber,
 }: {
   supplierId: string;
+  sourceImportId: string;
   versionId: string;
   versionNumber: number;
 }) {
@@ -49,7 +51,13 @@ export function HistoricalVersionChanges({
             onChange={selectChangeType}
             label="فیلتر تغییرات نسخه"
           />
-          <PriceListChangeTable items={changes.data.items} />
+          <PriceListChangeTable
+            items={changes.data.items}
+            sources={{
+              previous: `/suppliers/${supplierId}/price-list-versions/${changes.data.baselineVersion.id}#version-source`,
+              current: `/suppliers/${supplierId}/imports/${sourceImportId}`,
+            }}
+          />
           <PaginationControls {...filters} total={changes.data.total} onOffsetChange={setOffset}>
             {formatInteger(changes.data.total)} تغییر
           </PaginationControls>

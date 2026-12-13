@@ -7,7 +7,15 @@ import { useState } from "react";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   usePriceListImportsQuery,
@@ -46,14 +54,14 @@ export function ImportHistory({
   }
 
   return (
-    <section className="grid gap-5" aria-labelledby="supplier-imports-title">
+    <section className="workspace-panel grid gap-4 p-4" aria-labelledby="supplier-imports-title">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="grid gap-1">
           <h2 id="supplier-imports-title" className="text-xl font-semibold">
             فایل‌های قیمت
           </h2>
           <p className="text-sm text-muted-foreground">
-            فایل اصلی، نتیجه استخراج و تاریخچه Importهای این تأمین‌کننده.
+            فایل مبدأ و نتیجه هر بار استخراج را در این فهرست ببینید.
           </p>
         </div>
         {supplierIsActive ? (
@@ -121,27 +129,39 @@ export function ImportHistory({
 
       {imports.data ? (
         <div className="grid gap-3">
-          {imports.data.items.map((priceListImport) => (
-            <Card key={priceListImport.id}>
-              <CardHeader className="gap-3 sm:grid-cols-[1fr_auto]">
-                <div className="grid min-w-0 gap-1">
-                  <CardTitle className="truncate text-base">
-                    <Link
-                      className="hover:underline"
-                      href={`/suppliers/${supplierId}/imports/${priceListImport.id}`}
-                    >
-                      {priceListImport.sourceDocument.originalFilename}
-                    </Link>
-                  </CardTitle>
-                  <p className="text-xs text-muted-foreground">
-                    {formatImportDateTime(priceListImport.createdAt)} ·{" "}
-                    {formatInteger(priceListImport.rowCount)} ردیف
-                  </p>
-                </div>
-                <ImportStatusBadge status={priceListImport.status} />
-              </CardHeader>
-            </Card>
-          ))}
+          {imports.data.items.length > 0 && (
+            <Table>
+              <caption className="sr-only">تاریخچه ورود فایل‌های قیمت تأمین‌کننده</caption>
+              <TableHeader>
+                <TableRow>
+                  {["فایل مبدأ", "تاریخ بارگذاری", "ردیف‌ها", "وضعیت استخراج"].map((label) => (
+                    <TableHead scope="col" key={label}>
+                      {label}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {imports.data.items.map((record) => (
+                  <TableRow key={record.id}>
+                    <TableCell>
+                      <Link
+                        className="font-semibold text-primary hover:underline"
+                        href={`/suppliers/${supplierId}/imports/${record.id}`}
+                      >
+                        <bdi>{record.sourceDocument.originalFilename}</bdi>
+                      </Link>
+                    </TableCell>
+                    <TableCell>{formatImportDateTime(record.createdAt)}</TableCell>
+                    <TableCell>{formatInteger(record.rowCount)}</TableCell>
+                    <TableCell>
+                      <ImportStatusBadge status={record.status} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
           <PaginationControls
             offset={offset}
             limit={limit}

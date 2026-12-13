@@ -17,7 +17,7 @@ export function UnauthorizedSessionListener() {
   useEffect(() => {
     const handleUnauthorized = () => {
       clearAuthenticatedData(queryClient);
-      if (pathname === AUTH_ROUTES.dashboard) {
+      if (pathname !== AUTH_ROUTES.login && pathname !== AUTH_ROUTES.register) {
         router.replace(AUTH_ROUTES.loginAfterSessionExpired);
       }
     };

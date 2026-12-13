@@ -59,7 +59,7 @@ describe("LoginForm", () => {
       email: "owner@example.com",
       password: "a-secure-password",
     });
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/overview"));
   });
 
   it("disables controls while the login is running", () => {

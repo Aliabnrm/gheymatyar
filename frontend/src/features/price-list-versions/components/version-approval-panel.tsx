@@ -1,12 +1,22 @@
 "use client";
+import { formatInteger } from "@/utils/format";
+import type { PriceListVersion } from "@/services/price-list-versions";
+import { useState } from "react";
+import { WorkspaceDialog } from "@/components/shared/workspace-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useVersionDecision } from "../hooks/use-version-decision";
 import type { VersionApprovalProps } from "../model/version-decision";
 import { VersionRejectionForm } from "./version-rejection-form";
-export function VersionApprovalPanel(props: VersionApprovalProps) {
+export function VersionApprovalPanel(
+  props: VersionApprovalProps & { version?: Pick<PriceListVersion, "versionNumber" | "rowCount"> },
+) {
   const { reviewStatus, isOwner } = props;
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const versionLabel = props.version
+    ? `نسخه ${formatInteger(props.version.versionNumber)} با ${formatInteger(props.version.rowCount)} کالا`
+    : "این نسخه";
   const decision = useVersionDecision(props);
   const {
     approve,
@@ -67,33 +77,67 @@ export function VersionApprovalPanel(props: VersionApprovalProps) {
             <AlertDescription>{approvalBlockedMessage}</AlertDescription>
           </Alert>
         ) : null}
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={approvalConfirmed}
-            disabled={pending || !canApprove}
-            onChange={(event) => setApprovalConfirmed(event.target.checked)}
-          />
-          تغییرات نسخه را بررسی کردم و پیامد انتخاب آن به‌عنوان قیمت جاری را می‌پذیرم.
-        </label>
-        <label className="grid gap-2 text-sm" htmlFor="approval-note">
-          یادداشت تأیید (اختیاری)
-          <textarea
-            id="approval-note"
-            className="min-h-20 rounded-md border bg-background px-3 py-2"
-            value={approvalNote}
-            maxLength={500}
-            disabled={pending || !canApprove}
-            onChange={(event) => setApprovalNote(event.target.value)}
-          />
-        </label>
+        {dialogOpen && (
+          <WorkspaceDialog
+            title="تأیید نسخه"
+            dismissible={!pending}
+            onClose={() => {
+              setDialogOpen(false);
+              setApprovalConfirmed(false);
+            }}
+          >
+            <div className="grid gap-4">
+              <p>با تأیید شما، {versionLabel} مبنای قیمت جاری تأمین‌کننده می‌شود.</p>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={approvalConfirmed}
+                  disabled={pending || !canApprove}
+                  onChange={(event) => setApprovalConfirmed(event.target.checked)}
+                />
+                تغییرات نسخه را بررسی کردم و پیامد انتخاب آن به‌عنوان قیمت جاری را می‌پذیرم.
+              </label>
+              <label className="grid gap-2 text-sm" htmlFor="approval-note">
+                یادداشت تأیید (اختیاری)
+                <textarea
+                  id="approval-note"
+                  className="min-h-20 rounded-md border bg-background px-3 py-2"
+                  value={approvalNote}
+                  maxLength={500}
+                  disabled={pending || !canApprove}
+                  onChange={(event) => setApprovalNote(event.target.value)}
+                />
+              </label>
+
+              <Button
+                type="button"
+                disabled={!approvalConfirmed || pending || !canApprove}
+                onClick={async () => {
+                  if (await approveVersion()) setDialogOpen(false);
+                }}
+              >
+                {approve.isPending ? "در حال تأیید…" : "تأیید و انتخاب قیمت جاری"}
+              </Button>
+              {errorMessage && (
+                <Alert variant="destructive" role="alert">
+                  {errorMessage}
+                </Alert>
+              )}
+              {approvalBlockedMessage && <Alert role="status">{approvalBlockedMessage}</Alert>}
+            </div>
+          </WorkspaceDialog>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            disabled={!approvalConfirmed || pending || !canApprove}
-            onClick={() => void approveVersion()}
+            disabled={!canApprove || pending}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setApprovalConfirmed(false);
+              setDialogOpen(true);
+            }}
           >
-            {approve.isPending ? "در حال تأیید…" : "تأیید و انتخاب قیمت جاری"}
+            {approve.isPending ? "در حال تأیید…" : "بررسی تأیید نسخه"}
           </Button>
           <Button
             type="button"
@@ -101,13 +145,18 @@ export function VersionApprovalPanel(props: VersionApprovalProps) {
             disabled={pending}
             aria-expanded={rejectOpen}
             aria-controls="reject-version-panel"
-            onClick={() => setRejectOpen(true)}
+            onClick={() => {
+              decision.setRejectionConfirmed(false);
+              decision.setReasonError(null);
+              decision.reject.reset();
+              setRejectOpen(true);
+            }}
           >
             رد نسخه
           </Button>
         </div>
-        <VersionRejectionForm decision={decision} />
-        {errorMessage ? (
+        <VersionRejectionForm decision={decision} versionLabel={versionLabel} />
+        {errorMessage && !dialogOpen && !rejectOpen ? (
           <Alert variant="destructive" role="alert">
             <AlertDescription>{errorMessage}</AlertDescription>
           </Alert>

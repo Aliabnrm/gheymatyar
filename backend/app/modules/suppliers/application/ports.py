@@ -22,6 +22,7 @@ class SupplierStore(Protocol):
         status: SupplierStatusFilter,
         limit: int,
         offset: int,
+        search: str = "",
     ) -> SupplierPage: ...
 
     async def get(self, *, organization_id: UUID, supplier_id: UUID) -> Supplier | None: ...

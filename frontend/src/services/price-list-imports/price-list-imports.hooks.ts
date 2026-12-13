@@ -80,6 +80,7 @@ export function useUploadPriceListImportMutation() {
     mutationFn: ({ supplierId, input }) => uploadPriceListImportApi(supplierId, input),
     retry: false,
     onSuccess: (priceListImport, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ["workspace"] });
       queryClient.setQueryData(
         priceListImportKeys.detail(variables.supplierId, priceListImport.id),
         priceListImport,

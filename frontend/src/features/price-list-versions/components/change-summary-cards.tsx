@@ -1,4 +1,3 @@
-import { Card, CardContent } from "@/components/ui/card";
 import type { ComparisonSummary } from "@/services/price-list-shared/price-list-change.schema";
 import { formatInteger } from "@/utils/format";
 
@@ -14,15 +13,16 @@ export function ChangeSummaryCards({ summary }: { summary: ComparisonSummary }) 
   ] as const;
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="خلاصه تغییرات">
+    <dl
+      className="flex flex-wrap gap-x-5 gap-y-2 rounded-xl border bg-card px-4 py-3"
+      aria-label="خلاصه تغییرات"
+    >
       {cards.map(([label, value]) => (
-        <Card key={label}>
-          <CardContent className="grid gap-1 py-4">
-            <span className="text-sm text-muted-foreground">{label}</span>
-            <strong className="text-2xl">{formatInteger(value)}</strong>
-          </CardContent>
-        </Card>
+        <div key={label} className="inline-flex items-baseline gap-2">
+          <dt className="text-sm text-muted-foreground">{label}</dt>
+          <dd className="font-bold tabular-nums">{formatInteger(value)}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }

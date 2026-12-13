@@ -1,10 +1,14 @@
 import { ProtectedAppShell } from "@/features/auth";
 import { SuppliersListPage } from "@/features/suppliers";
-
-export default function SuppliersPage() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ intent?: string | string[] }>;
+}) {
+  const { intent } = await searchParams;
   return (
     <ProtectedAppShell>
-      <SuppliersListPage />
+      <SuppliersListPage upload={intent === "upload"} />
     </ProtectedAppShell>
   );
 }

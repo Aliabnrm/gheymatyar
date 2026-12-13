@@ -1,9 +1,9 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { WorkspaceDialog } from "@/components/shared/workspace-dialog";
 import { Button } from "@/components/ui/button";
 import type { useSupplierEditor } from "../hooks/use-supplier-editor";
 type StatusEditor = Pick<
   ReturnType<typeof useSupplierEditor>,
-  "pending" | "confirmDeactivate" | "setConfirmDeactivate" | "changeStatus"
+  "status" | "pending" | "confirmDeactivate" | "setConfirmDeactivate" | "changeStatus"
 >;
 export function SupplierStatusActions({
   isActive,
@@ -23,30 +23,47 @@ export function SupplierStatusActions({
         فعال‌کردن دوباره
       </Button>
     );
-  if (!confirmDeactivate)
-    return (
-      <Button type="button" variant="outline" onClick={() => setConfirmDeactivate(true)}>
+  return (
+    <div>
+      <Button
+        type="button"
+        variant="outline"
+        aria-haspopup="dialog"
+        onClick={() => setConfirmDeactivate(true)}
+      >
         غیرفعال‌کردن
       </Button>
-    );
-  return (
-    <Alert role="alert">
-      <AlertDescription className="grid gap-3">
-        <span>تأمین‌کننده حذف نمی‌شود و نام آن برای حفظ تاریخچه رزرو می‌ماند. ادامه می‌دهید؟</span>
-        <span className="flex gap-2">
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={editor.pending}
-            onClick={() => void changeStatus()}
-          >
-            تأیید غیرفعال‌سازی
-          </Button>
-          <Button type="button" variant="outline" onClick={() => setConfirmDeactivate(false)}>
-            انصراف
-          </Button>
-        </span>
-      </AlertDescription>
-    </Alert>
+      {confirmDeactivate && (
+        <WorkspaceDialog
+          title="غیرفعال‌کردن تأمین‌کننده"
+          onClose={() => setConfirmDeactivate(false)}
+          dismissible={!editor.pending}
+        >
+          <p className="mb-4">
+            تاریخچه این تأمین‌کننده حفظ می‌شود. بارگذاری فایل جدید تا فعال‌سازی دوباره بسته خواهد
+            بود.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={editor.pending}
+              onClick={() => void changeStatus()}
+            >
+              تأیید غیرفعال‌سازی
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={editor.pending}
+              onClick={() => setConfirmDeactivate(false)}
+            >
+              انصراف
+            </Button>
+          </div>
+          {editor.status.error && <p role="alert">{editor.status.error.message}</p>}
+        </WorkspaceDialog>
+      )}
+    </div>
   );
 }

@@ -3,10 +3,10 @@ import type { ReviewStatus } from "@/services/price-list-versions";
 
 import { REVIEW_STATUS_LABELS } from "../model/approval-labels";
 
-const STATUS_VARIANTS: Record<ReviewStatus, "default" | "secondary" | "destructive"> = {
-  READY_FOR_REVIEW: "secondary",
-  APPROVED: "default",
-  REJECTED: "destructive",
+const STATUS_VARIANTS: Record<ReviewStatus, "approved" | "pending" | "negative"> = {
+  READY_FOR_REVIEW: "pending",
+  APPROVED: "approved",
+  REJECTED: "negative",
 };
 
 export function ApprovalStatusBadge({ status }: { status: ReviewStatus }) {
